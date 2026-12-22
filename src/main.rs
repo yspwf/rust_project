@@ -77,6 +77,7 @@ use crate::router::order::order_router;
 
 use crate::config::MODULE_NAME;
 
+use crate::middleware::request_log::log_request;
 
 mod db;
 mod model;
@@ -84,6 +85,7 @@ mod users;
 // mod routers;
 mod router;
 mod config;
+mod middleware;
 
 
 #[tokio::main]
@@ -133,7 +135,8 @@ async fn main() -> Result<(), sqlx::Error> {
     let entry_order_routes = order_router();
 
     let app = Router::new()
-        .nest("/api/users", entry_user_routers).nest("/api/orders", entry_order_routes);
+        .nest("/api/users", entry_user_routers).nest("/api/orders", entry_order_routes)
+        .layer(axum::middleware::from_fn(log_request));
 
         // .nest("/api/orders", order_routes);
 
